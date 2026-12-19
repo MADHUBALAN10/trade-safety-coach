@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Privacy: the browser itself blocks this page from contacting any other website. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <meta name="theme-color" content="#1b4480">
+  <title>Trade Safety Coach</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- Every screen is a <section>. app.js shows one at a time, using the #name in the address. -->
+
+  <div id="stop-banner" role="alert" hidden>
+    <strong>Stop trading for today</strong>
+    <span>You reached your daily loss limit. New practice trades open again tomorrow.</span>
+  </div>
+
+  <main>
+    <section id="home" data-tab="home" hidden>
+      <h1 tabindex="-1">Today, <span id="home-date"></span></h1>
+
+      <div class="passbook">
+        <p id="room-label"></p>
+        <p id="room-amount"></p>
+        <p id="limit-book"></p>
+        <div id="limit-bar" role="img">
+          <span class="lost"></span><span class="held"></span><span class="left"></span>
+        </div>
+        <dl class="ruled">
+          <div><dt><span class="key lost"></span>Counted as lost</dt><dd id="limit-lost"></dd></div>
+          <div><dt><span class="key held"></span>Held for open trades</dt><dd id="limit-held"></dd></div>
+          <div><dt>Daily loss limit</dt><dd id="limit-total"></dd></div>
+        </dl>
+        <p id="limit-note" hidden>The limit still counts losses you deleted, and leaves out profit from trades opened on an earlier day.</p>
+      </div>
+
+      <a id="log-practice" class="button primary" href="#log">Log practice trade</a>
+      <a id="log-real" class="button" href="#log" hidden>Record a real trade already made</a>
+
+      <h2>Result today, after charges</h2>
+      <dl class="ruled">
+        <div><dt>Practice</dt><dd id="pnl-practice"></dd></div>
+        <div><dt>Real</dt><dd id="pnl-real"></dd></div>
+      </dl>
+      <p id="open-note" hidden></p>
+
+      <p class="disclaimer">For learning and practice only. Not financial advice.</p>
+      <p id="backup-age"></p>
+      <a class="button" href="#backup">Back up or restore</a>
+      <a class="button" href="#settings">Change capital or loss limit</a>
+    </section>
+
+    <section id="settings" data-tab="home" hidden>
+      <h1 tabindex="-1" id="settings-title"></h1>
+      <p id="settings-intro"></p>
+      <form id="settings-form" novalidate autocomplete="off">
+        <label>Your trading capital (₹)
+          <input name="capital" inputmode="decimal">
+        </label>
+        <label>Most you will lose in one day (₹)
+          <input name="limit" inputmode="decimal" aria-describedby="limit-hint">
+        </label>
+        <p id="limit-hint">2% of capital or less is safer. For ₹1,00,000 capital, that is ₹2,000.</p>
+        <p id="pending-limit" hidden></p>
+        <p class="error" role="alert"></p>
+        <button class="primary">Save limit</button>
+      </form>
+      <a id="have-backup" class="button" href="#backup">I have a backup to restore</a>
+    </section>
+
+    <section id="backup" data-tab="home" hidden>
+      <h1 tabindex="-1">Back up or restore</h1>
+      <div id="make-backup">
+        <p>Your trades are kept only on this phone. Send yourself a copy once a week.</p>
+        <button id="share-backup" class="primary">Share backup file</button>
+        <button id="copy-backup">Copy backup text</button>
+        <h2>Restore a backup</h2>
+      </div>
+      <form id="restore-form" novalidate autocomplete="off">
+        <label>Choose the backup file <input type="file" name="file" accept=".txt,.json,text/plain,application/json"></label>
+        <label>Or paste the backup text <textarea name="text" rows="4" spellcheck="false"></textarea></label>
+        <p class="error" role="alert"></p>
+        <button>Check backup</button>
+      </form>
+      <a id="skip-restore" class="button" href="#settings">Set up without a backup</a>
+    </section>
+
+    <section id="damaged" data-tab="home" hidden>
+      <h1 tabindex="-1">Your saved data could not be read</h1>
+      <p>Nothing has been deleted. Copy the text below and send it to someone who can help, before you start fresh.</p>
+      <label>Saved data <textarea id="damaged-text" rows="6" readonly></textarea></label>
+      <button id="copy-damaged" class="primary">Copy saved data</button>
+      <button id="start-fresh">Start fresh</button>
+      <p>After starting fresh, you can restore your last backup.</p>
+    </section>
+
+    <section id="log" data-tab="home" hidden>
+      <h1 tabindex="-1">Log a trade</h1>
+      <p>Write this down before you know the result. You add the exit price later.</p>
+      <form id="log-form" novalidate autocomplete="off">
+        <fieldset class="choices">
+          <legend>Practice or real money?</legend>
+          <label><input type="radio" name="kind" value="practice" checked> Practice</label>
+          <label><input type="radio" name="kind" value="real"> Real money</label>
+        </fieldset>
+        <label>Stock name <input name="stock" autocapitalize="characters"></label>
+        <fieldset class="choices">
+          <legend>Direction</legend>
+          <label><input type="radio" name="side" value="long"> Long: gains if the price rises</label>
+          <label><input type="radio" name="side" value="short"> Short: gains if the price falls</label>
+        </fieldset>
+        <label>Entry price (₹) <input name="entry" inputmode="decimal"></label>
+        <label>Stop-loss price (₹) <input name="stop" inputmode="decimal"></label>
+        <label>Quantity (shares) <input name="qty" inputmode="numeric"></label>
+        <label>Why this trade? <textarea name="reason" rows="3" placeholder="Wave 3, bounced at 61.8%"></textarea></label>
+        <fieldset class="choices">
+          <legend>How do you feel right now?</legend>
+          <label><input type="radio" name="feeling" value="calm"> Calm</label>
+          <label><input type="radio" name="feeling" value="greedy"> Greedy</label>
+          <label><input type="radio" name="feeling" value="fearful"> Fearful</label>
+        </fieldset>
+        <p class="error" role="alert"></p>
+        <button class="primary">Save trade</button>
+      </form>
+    </section>
+
+    <section id="close" data-tab="journal" hidden>
+      <h1 tabindex="-1">Close trade</h1>
+      <p id="close-summary"></p>
+      <form id="close-form" novalidate autocomplete="off">
+        <label>Exit price (₹) <input name="exit" inputmode="decimal"></label>
+        <label>Total charges (₹)
+          <input name="charges" inputmode="decimal" aria-describedby="charges-hint">
+        </label>
+        <p id="charges-hint">Add up brokerage, STT, GST and stamp duty. Real trades always have charges, so enter 0 only if you truly paid nothing. For practice, enter about what your broker would charge.</p>
+        <p class="error" role="alert"></p>
+        <button class="primary">Close trade</button>
+      </form>
+    </section>
+
+    <section id="journal" data-tab="journal" hidden>
+      <h1 tabindex="-1">Journal</h1>
+      <h2>Open trades</h2>
+      <ul id="open-trades" class="trades"></ul>
+      <h2>Practice so far</h2>
+      <dl id="stats-practice" class="ruled"></dl>
+      <div id="real-stats" hidden>
+        <h2>Real money so far</h2>
+        <dl id="stats-real" class="ruled"></dl>
+      </div>
+      <h2>Closed trades</h2>
+      <ul id="closed-trades" class="trades"></ul>
+      <details id="deleted" hidden>
+        <summary>Deleted trades</summary>
+        <ul id="deleted-trades" class="trades"></ul>
+      </details>
+    </section>
+
+    <section id="tools" data-tab="tools" hidden>
+      <h1 tabindex="-1">Tools</h1>
+      <p>These do the book's arithmetic. None of them can tell you what the price will do.</p>
+      <a class="button" href="#fibonacci">Fibonacci levels</a>
+      <a class="button" href="#elliott">Elliott Wave rule checker</a>
+      <a class="button" href="#size">Position size</a>
+    </section>
+
+    <section id="fibonacci" data-tab="tools" hidden>
+      <h1 tabindex="-1">Fibonacci levels</h1>
+      <form id="fib-form" novalidate autocomplete="off">
+        <label>Swing high (₹) <input name="high" inputmode="decimal"></label>
+        <label>Swing low (₹) <input name="low" inputmode="decimal"></label>
+        <fieldset class="choices">
+          <legend>Trend</legend>
+          <label><input type="radio" name="trend" value="up" checked> Uptrend</label>
+          <label><input type="radio" name="trend" value="down"> Downtrend</label>
+        </fieldset>
+        <p class="error" role="alert"></p>
+        <button class="primary">Show levels</button>
+      </form>
+      <div id="fib-result" hidden>
+        <h2>Retracements</h2>
+        <dl id="fib-retracements" class="ruled"></dl>
+        <h2>Extensions</h2>
+        <dl id="fib-extensions" class="ruled"></dl>
+        <p class="notice">These are reference lines, not predictions. The price can pass straight through any of them.</p>
+      </div>
+    </section>
+
+    <section id="elliott" data-tab="tools" hidden>
+      <h1 tabindex="-1">Elliott Wave rule checker</h1>
+      <p>Enter the price where the pattern starts, then where each wave ends.</p>
+      <form id="elliott-form" novalidate autocomplete="off">
+        <label>Start (₹) <input name="p0" inputmode="decimal"></label>
+        <label>End of wave 1 (₹) <input name="p1" inputmode="decimal"></label>
+        <label>End of wave 2 (₹) <input name="p2" inputmode="decimal"></label>
+        <label>End of wave 3 (₹) <input name="p3" inputmode="decimal"></label>
+        <label>End of wave 4 (₹) <input name="p4" inputmode="decimal"></label>
+        <label>End of wave 5 (₹) <input name="p5" inputmode="decimal"></label>
+        <p class="error" role="alert"></p>
+        <button class="primary">Check rules</button>
+      </form>
+      <div id="elliott-result" hidden>
+        <dl id="elliott-rules" class="ruled stacked"></dl>
+        <p class="notice">Valid count ≠ the price will follow it.</p>
+      </div>
+    </section>
+
+    <section id="size" data-tab="tools" hidden>
+      <h1 tabindex="-1">Position size</h1>
+      <p>Works out the most shares you could hold without risking more than you planned.</p>
+      <p id="size-stopped" class="notice" hidden>You have stopped for today, so no quantity is shown. Come back tomorrow.</p>
+      <form id="size-form" novalidate autocomplete="off">
+        <label>Capital (₹) <input name="capital" inputmode="decimal"></label>
+        <label>Risk on this trade (% of capital, up to 2) <input name="risk" inputmode="decimal" value="1"></label>
+        <label>Entry price (₹) <input name="entry" inputmode="decimal"></label>
+        <label>Stop-loss price (₹) <input name="stop" inputmode="decimal"></label>
+        <p class="error" role="alert"></p>
+        <button class="primary">Work out quantity</button>
+      </form>
+      <div id="size-result" hidden>
+        <p id="size-qty"></p>
+        <p id="size-reason"></p>
+        <p class="notice">Upper limit, not a suggestion. Losses can exceed this.</p>
+      </div>
+    </section>
+
+    <section id="learn" data-tab="learn" hidden>
+      <h1 tabindex="-1">Learn</h1>
+
+      <article>
+        <h2>The 5-3 wave pattern</h2>
+        <svg viewBox="0 -10 320 180" role="img" aria-label="Line rising in five waves, then falling in three waves A, B and C">
+          <polyline points="10,150 55,100 80,125 150,40 180,75 220,20 250,70 275,45 310,105"/>
+          <g>
+            <text x="50" y="88">1</text><text x="76" y="148">2</text><text x="145" y="28">3</text>
+            <text x="177" y="98">4</text><text x="215" y="14">5</text><text x="243" y="93">A</text>
+            <text x="272" y="38">B</text><text x="303" y="128">C</text>
+          </g>
+        </svg>
+        <p>Elliott Wave theory says a trend moves in five waves, then corrects in three. Waves 1, 3 and 5 go with the trend. Waves 2 and 4 go against it.</p>
+        <p>Two careful people can count the same chart differently. Often the count is clear only afterwards.</p>
+      </article>
+
+      <article>
+        <h2>Fibonacci ratios</h2>
+        <p>Traders mark 23.6%, 38.2%, 50%, 61.8% and 78.6% of a price move as places where it might pause. 127.2% and 161.8% mark distances beyond the move.</p>
+        <p>With this many lines, the price will often touch one by chance.</p>
+      </article>
+
+      <article>
+        <h2>The three rules</h2>
+        <ol>
+          <li>Wave 2 never goes back past the start of wave 1.</li>
+          <li>Wave 3 is never the shortest of waves 1, 3 and 5.</li>
+          <li>Wave 4 never enters wave 1's price area.</li>
+        </ol>
+        <p>A broken rule means the count is wrong. Unbroken rules do not mean the price will follow it.</p>
+      </article>
+
+      <article>
+        <h2>Managing risk</h2>
+        <p>Decide your stop-loss before you enter. Risk a small part of your capital on one trade, such as 1%. When you reach your daily limit, stop.</p>
+        <p>A fast market can jump past your stop-loss, so you can lose more than you planned. Trading to win back a loss usually makes it bigger.</p>
+      </article>
+
+      <article>
+        <h2>What SEBI found</h2>
+        <p><strong>Intraday trading in shares:</strong> 71% of individual traders lost money in 2022-23. Among those who traded very often, 80% lost.</p>
+        <p>Source: SEBI study, July 2024, via press reports.</p>
+        <p><strong>Futures and options:</strong> 87.7% of individual traders lost money in 2025-26.</p>
+        <p>Source: SEBI, Profitability of Individual Traders in the Equity Derivatives Segment, August 2026.</p>
+      </article>
+    </section>
+  </main>
+
+  <p id="status" role="status"></p>
+
+  <nav aria-label="Main">
+    <a href="#home" data-tab="home">Home</a>
+    <a href="#journal" data-tab="journal">Journal</a>
+    <a href="#tools" data-tab="tools">Tools</a>
+    <a href="#learn" data-tab="learn">Learn</a>
+  </nav>
+
+  <dialog id="ask" aria-labelledby="ask-title">
+    <form method="dialog">
+      <h2 id="ask-title" tabindex="-1" autofocus></h2>
+      <p id="ask-text"></p>
+      <button value="no" class="primary">Go back</button>
+      <button value="yes" id="ask-yes"></button>
+    </form>
+  </dialog>
+</body>
+</html>

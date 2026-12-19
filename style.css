@@ -1,0 +1,224 @@
+/* Looks like a bank passbook: blue ink, ruled rows. Red is used only for "stop" and errors. */
+:root {
+  --ink: #12233f;
+  --blue: #1b4480;
+  --page: #e9f0f8;
+  --paper: #ffffff;
+  --rule: #a9bcd3;
+  --stop: #b00f1c;
+  --gap: 1.25rem;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* 112.5% = 18px, and it still grows if he sets larger text on his phone. Nothing is smaller than this. */
+html { font-size: 112.5%; scroll-padding: 1rem 0 6rem; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-family: "Noto Sans", Roboto, "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: var(--gap) var(--gap) 8rem; /* room for the bottom tabs */
+}
+
+/* Opening #home makes the browser scroll to that section, past the stop banner. This keeps it at the top. */
+main > section { scroll-margin-top: 200vh; }
+
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 1rem; }
+h1:focus { outline: none; } /* focused by app.js only so screen readers announce the new screen */
+h2 { font-size: 1.2rem; line-height: 1.3; margin: 2rem 0 0.5rem; }
+p { margin: 0.75rem 0; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* ---------- Stop banner ---------- */
+
+/* Not pinned while scrolling: with very large text it would cover the Close trade button. */
+#stop-banner {
+  padding: 0.9rem var(--gap);
+  color: white;
+  background: var(--stop);
+}
+#stop-banner strong { display: block; font-size: 1.5rem; line-height: 1.25; }
+
+/* ---------- Buttons ---------- */
+
+button, .button {
+  display: block;
+  width: 100%;
+  min-height: 3.2rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: var(--blue);
+  background: var(--paper);
+  border: 2px solid var(--blue);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.primary { color: white; background: var(--blue); }
+#log-practice { min-height: 4rem; font-size: 1.25rem; line-height: 1.8; }
+
+/* ---------- Passbook page and ruled rows ---------- */
+
+.passbook {
+  padding: 1rem;
+  background: var(--paper);
+  border-top: 0.6rem solid var(--blue);
+}
+#room-label { margin: 0; }
+#limit-book { margin: 0 0 0.75rem; }
+#room-amount { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.15; }
+
+#limit-bar {
+  display: flex;
+  height: 1.8rem;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+#limit-bar span { flex: 0 1 0; } /* app.js sets flex-grow to share out the width */
+.lost { background: var(--ink); }
+.held { background: repeating-linear-gradient(45deg, var(--blue) 0 4px, var(--paper) 4px 9px); }
+.key { display: inline-block; width: 1rem; height: 1rem; margin-right: 0.5rem; border: 2px solid var(--ink); vertical-align: -0.1rem; }
+
+.ruled { margin: 0.5rem 0; font-variant-numeric: tabular-nums; }
+.ruled > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ruled dd { margin: 0 0 0 auto; font-weight: 600; text-align: right; }
+.stacked > div { display: block; }
+.stacked dd { text-align: left; }
+
+.notice { padding: 0.9rem 1rem; font-size: 1.2rem; font-weight: 600; background: var(--paper); border: 2px solid var(--ink); }
+.disclaimer { margin-top: 2rem; font-weight: 600; }
+#size-qty { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+
+/* ---------- Trades ---------- */
+
+.trades { margin: 0; padding: 0; list-style: none; }
+.trades li { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.trades h3 { margin: 0; font-size: 1.1rem; }
+.trades p { margin: 0.25rem 0; }
+.trades .result { font-size: 1.2rem; font-weight: 700; }
+.trades .actions { display: flex; gap: 0.75rem; }
+.trades button { margin: 0.75rem 0 0; }
+#deleted { margin-top: 2rem; }
+#deleted summary { min-height: 3.2rem; padding: 0.75rem 0; font-weight: 600; cursor: pointer; }
+#deleted li { color: #4a5a73; }
+
+/* ---------- Forms ---------- */
+
+form label { display: block; margin: 1.25rem 0; font-weight: 600; }
+input:not([type="radio"]), textarea {
+  display: block;
+  width: 100%;
+  min-height: 3.2rem;
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid #5b7190;
+  border-radius: 8px;
+}
+::file-selector-button { margin-right: 0.75rem; padding: 0.4rem 0.75rem; font: inherit; }
+::placeholder { color: #5b6b82; opacity: 1; }
+
+.choices { margin: 1.25rem 0; padding: 0; border: 0; }
+.choices legend { padding: 0; font-weight: 600; }
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.2rem;
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  font-weight: 400;
+  background: var(--paper);
+  border: 2px solid #5b7190;
+  border-radius: 8px;
+}
+.choices label:has(:checked) { font-weight: 600; border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.choices label:has(:disabled) { color: #4a5a73; background: none; border-style: dashed; }
+.choices input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--blue); }
+
+.error { font-weight: 600; color: var(--stop); }
+.error:empty { display: none; }
+
+/* ---------- Learn ---------- */
+
+article + article { border-top: 1px solid var(--rule); }
+article h2 { margin-top: 1.5rem; }
+article ol { padding-left: 1.5rem; }
+article svg { display: block; width: 100%; background: var(--paper); }
+article polyline { fill: none; stroke: var(--blue); stroke-width: 4; stroke-linejoin: round; }
+article text { font-size: 20px; font-weight: 700; fill: var(--ink); }
+
+/* ---------- Bottom tabs, message, dialog ---------- */
+
+nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 2px solid var(--blue);
+}
+nav a {
+  flex: 1 1 0;
+  padding: 1rem 0;
+  font-size: clamp(18px, 1rem, 5.5vw); /* grows with his text size, but never splits a word */
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: var(--blue);
+}
+nav a[aria-current] { color: white; background: var(--blue); }
+nav a:focus-visible { outline-offset: -5px; outline-color: currentColor; }
+
+#status {
+  position: fixed;
+  inset: auto 0 calc(4.5rem + env(safe-area-inset-bottom));
+  z-index: 1;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: white;
+  background: var(--ink);
+  border-radius: 8px;
+}
+#status:empty { display: none; }
+
+dialog {
+  width: calc(100% - 2rem);
+  max-width: 30rem;
+  padding: 1.25rem;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+dialog h2 { margin-top: 0; }
+dialog h2:focus { outline: none; } /* focused so the question is read before the buttons */
+dialog::backdrop { background: rgb(18 35 63 / 0.7); }

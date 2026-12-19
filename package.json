@@ -1,0 +1,10 @@
+{
+  "name": "trade-safety-coach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline app for practising trades safely. Not financial advice.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
